@@ -11,6 +11,14 @@
      ============================================================ */
   const WHATSAPP_NUMBER = "972557752245";
 
+  /* ============================================================
+     📊 כתובת ה-Google Sheets לקבלת הלידים
+     הדביקו כאן את כתובת ה-Web App שתקבלו מ-Google Apps Script
+     (ראו הוראות בקובץ GOOGLE-SHEETS-SETUP.md).
+     כל עוד זה ריק "" — הטופס יעבוד דרך וואטסאפ כגיבוי.
+     ============================================================ */
+  const SHEETS_ENDPOINT = "";
+
   /* ---------- Header shadow + scroll progress ---------- */
   const header = document.getElementById("header");
   const progress = document.getElementById("scrollProgress");
@@ -127,47 +135,60 @@
         return;
       }
 
-      /* ---------------------------------------------------------
-         שליחת הליד דרך וואטסאפ — נפתחת שיחה אל ליאור
-         עם כל פרטי הפנייה מוכנים כהודעה מוכנה לשליחה.
-      --------------------------------------------------------- */
+      // מקור הליד (איזה טופס / עמוד) — לזיהוי בגיליון
+      data.source = (form.closest(".hero") ? "עמוד ראשי - הירו"
+        : form.closest(".lp-main") ? "דף נחיתה"
+        : "עמוד ראשי - יצירת קשר");
+      data.page = location.pathname + location.hash;
       console.log("📩 ליד חדש התקבל:", data);
 
-      const lines = [
-        "שלום ליאור, השארתי פרטים באתר 👋",
-        "",
-        "👤 שם: " + (data.name || ""),
-        "📞 טלפון: " + (data.phone || ""),
-      ];
-      if (data.email) lines.push("✉️ אימייל: " + data.email);
-      if (data.topic) lines.push("📌 נושא: " + data.topic);
-      if (data.message) lines.push("📝 הודעה: " + data.message);
-
-      const waUrl =
-        "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
-
-      // שמירה מקומית (גיבוי) ופתיחת וואטסאפ
+      // גיבוי מקומי בדפדפן
       try {
         const leads = JSON.parse(localStorage.getItem("leads") || "[]");
         leads.push({ ...data, ts: new Date().toISOString() });
         localStorage.setItem("leads", JSON.stringify(leads));
       } catch (err) {}
 
-      window.open(waUrl, "_blank");
+      // הצגת מסך "תודה"
+      const showSuccess = () => {
+        const card = form.closest("[data-form-fields]");
+        const successBox = form.closest(".lead-form-card")?.querySelector("[data-form-success]");
+        if (card && successBox) {
+          card.style.display = "none";
+          successBox.classList.add("show");
+        } else {
+          form.innerHTML =
+            '<div style="text-align:center;padding:20px 0;color:#fff">' +
+            '<div style="font-size:2.4rem;margin-bottom:8px">✓</div>' +
+            '<h3 style="color:#fff;margin-bottom:6px">תודה רבה!</h3>' +
+            '<p style="color:rgba(255,255,255,.75)">הפרטים התקבלו, ניצור קשר בהקדם.</p></div>';
+        }
+      };
 
-      // Success UI
-      const card = form.closest("[data-form-fields]");
-      const successBox = form.closest(".lead-form-card")?.querySelector("[data-form-success]");
-      if (card && successBox) {
-        card.style.display = "none";
-        successBox.classList.add("show");
+      if (SHEETS_ENDPOINT) {
+        /* --- שליחה ל-Google Sheets (קליטה מובטחת בצד השרת) --- */
+        const btn = form.querySelector('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = "שולח..."; }
+        fetch(SHEETS_ENDPOINT, {
+          method: "POST",
+          mode: "no-cors",
+          body: new URLSearchParams(data),
+        })
+          .then(() => showSuccess())
+          .catch(() => showSuccess()); // no-cors לא מחזיר תשובה — מציגים הצלחה בכל מקרה
       } else {
-        // hero quick form — inline success
-        form.innerHTML =
-          '<div style="text-align:center;padding:20px 0;color:#fff">' +
-          '<div style="font-size:2.4rem;margin-bottom:8px">✓</div>' +
-          '<h3 style="color:#fff;margin-bottom:6px">תודה רבה!</h3>' +
-          '<p style="color:rgba(255,255,255,.75)">הפרטים התקבלו, ניצור קשר בהקדם.</p></div>';
+        /* --- גיבוי עד לחיבור הגיליון: שליחה דרך וואטסאפ --- */
+        const lines = [
+          "שלום ליאור, השארתי פרטים באתר 👋", "",
+          "👤 שם: " + (data.name || ""),
+          "📞 טלפון: " + (data.phone || ""),
+        ];
+        if (data.email) lines.push("✉️ אימייל: " + data.email);
+        if (data.topic) lines.push("📌 נושא: " + data.topic);
+        if (data.message) lines.push("📝 הודעה: " + data.message);
+        lines.push("", "מקור: " + data.source);
+        window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+        showSuccess();
       }
     });
   });
