@@ -1,0 +1,261 @@
+/* ============================================================
+   נגישות — תקן ישראלי 5568 (WCAG 2.0 AA)
+   תפריט נגישות, מצבי תצוגה, ניווט מקלדת ופוקוס
+   ============================================================ */
+
+/* ---------- Skip to content ---------- */
+.skip-link {
+  position: fixed;
+  inset-block-start: -100px;
+  inset-inline-start: 50%;
+  transform: translateX(50%);
+  z-index: 2000;
+  background: var(--gold-500);
+  color: var(--navy-900);
+  font-weight: 800;
+  padding: 12px 26px;
+  border-radius: 0 0 12px 12px;
+  transition: inset-block-start .25s var(--ease);
+  box-shadow: var(--shadow-md);
+}
+.skip-link:focus { inset-block-start: 0; outline: 3px solid var(--navy-900); }
+
+/* ---------- Visible focus for keyboard users ---------- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--gold-500);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+/* Dark sections — lighter focus ring for contrast */
+.hero a:focus-visible, .why a:focus-visible, .lead-section a:focus-visible,
+.site-header a:focus-visible, .site-footer a:focus-visible, .lp-main a:focus-visible,
+.hero button:focus-visible, .lead-section button:focus-visible {
+  outline-color: #ffd766;
+}
+
+/* ============================================================
+   Accessibility floating button + panel
+   ============================================================ */
+.a11y-fab {
+  position: fixed;
+  inset-block-end: 22px;
+  inset-inline-end: 22px;
+  z-index: 1200;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: var(--navy-700);
+  color: #fff;
+  display: grid; place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: transform .25s var(--ease), background .25s;
+}
+.a11y-fab:hover { transform: scale(1.08); background: var(--navy-600); }
+.a11y-fab svg { width: 30px; height: 30px; }
+
+.a11y-overlay {
+  position: fixed; inset: 0; z-index: 1300;
+  background: rgba(10,23,51,0.5);
+  opacity: 0; visibility: hidden; transition: opacity .25s;
+}
+.a11y-overlay.open { opacity: 1; visibility: visible; }
+
+.a11y-panel {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 1400;
+  width: min(360px, 90vw);
+  background: #fff;
+  color: var(--ink);
+  box-shadow: -10px 0 50px rgba(10,23,51,0.3);
+  transform: translateX(100%);
+  transition: transform .32s var(--ease);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+[dir="rtl"] .a11y-panel { transform: translateX(-100%); } /* slides from right edge in RTL */
+.a11y-panel.open { transform: translateX(0) !important; }
+
+.a11y-head {
+  background: linear-gradient(135deg, var(--navy-800), var(--navy-900));
+  color: #fff;
+  padding: 22px 22px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  position: sticky; top: 0;
+}
+.a11y-head h2 { color: #fff; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+.a11y-head .a11y-close {
+  background: rgba(255,255,255,0.12); border: none; color: #fff;
+  width: 38px; height: 38px; border-radius: 10px; cursor: pointer; font-size: 1.3rem;
+  display: grid; place-items: center; transition: background .2s;
+}
+.a11y-head .a11y-close:hover { background: rgba(255,255,255,0.25); }
+
+.a11y-body { padding: 18px; }
+.a11y-group-title { font-size: .8rem; font-weight: 800; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; margin: 8px 4px 12px; }
+
+.a11y-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.a11y-btn {
+  font-family: var(--font);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+  padding: 16px 10px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--bg-soft); color: var(--ink);
+  font-weight: 700; font-size: .9rem; cursor: pointer; text-align: center;
+  transition: border-color .2s, background .2s, transform .15s;
+}
+.a11y-btn:hover { border-color: var(--gold-400); transform: translateY(-2px); }
+.a11y-btn .ico { width: 26px; height: 26px; display: grid; place-items: center; }
+.a11y-btn .ico svg { width: 24px; height: 24px; stroke: var(--navy-700); }
+.a11y-btn[aria-pressed="true"] {
+  border-color: var(--navy-800);
+  background: var(--navy-800);
+  color: #fff;
+}
+.a11y-btn[aria-pressed="true"] .ico svg { stroke: var(--gold-300); }
+.a11y-btn .state { font-size: .72rem; opacity: .75; font-weight: 600; }
+
+.a11y-reset {
+  width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer;
+  background: #b3261e; color: #fff; font-family: var(--font); font-weight: 800; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .2s;
+}
+.a11y-reset:hover { background: #8f1e18; }
+
+.a11y-statement-link {
+  display: block; text-align: center; margin-top: 14px; padding: 12px;
+  color: var(--navy-700); font-weight: 700; border: 2px dashed var(--line); border-radius: 12px;
+}
+.a11y-statement-link:hover { border-color: var(--gold-400); color: var(--gold-600, var(--gold-500)); }
+
+.a11y-note { font-size: .76rem; color: var(--muted); text-align: center; margin-top: 16px; line-height: 1.6; }
+
+/* ============================================================
+   מצבי נגישות — מופעלים על <html>
+   ============================================================ */
+
+/* גודל טקסט (scale rem-based typography) */
+html.a11y-fs-1 { font-size: 112.5%; }
+html.a11y-fs-2 { font-size: 125%; }
+html.a11y-fs-3 { font-size: 140%; }
+
+/* פונט קריא */
+html.a11y-readable body,
+html.a11y-readable input,
+html.a11y-readable select,
+html.a11y-readable textarea,
+html.a11y-readable button {
+  font-family: Arial, "Segoe UI", Tahoma, sans-serif !important;
+  letter-spacing: 0.02em;
+  line-height: 1.85;
+}
+html.a11y-readable .hero h1,
+html.a11y-readable h1, html.a11y-readable h2, html.a11y-readable h3 { letter-spacing: 0; }
+
+/* הדגשת קישורים */
+html.a11y-links a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+  font-weight: 800 !important;
+}
+html.a11y-links a:not(.btn):not(.brand):not(.a11y-statement-link) {
+  background: #fff3cf !important;
+  color: #5a4300 !important;
+  box-shadow: 0 0 0 2px #e7cf9c;
+  border-radius: 3px;
+}
+
+/* סמן גדול */
+html.a11y-bigcursor,
+html.a11y-bigcursor * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M8 4l30 18-14 3-6 14z' fill='black' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 4, auto !important;
+}
+
+/* עצירת אנימציות */
+html.a11y-no-motion *,
+html.a11y-no-motion *::before,
+html.a11y-no-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+html.a11y-no-motion .reveal { opacity: 1 !important; transform: none !important; }
+
+/* גווני אפור */
+html.a11y-grayscale { filter: grayscale(100%); }
+
+/* ניגודיות הפוכה */
+html.a11y-invert { filter: invert(100%) hue-rotate(180deg); }
+html.a11y-invert.a11y-grayscale { filter: invert(100%) hue-rotate(180deg) grayscale(100%); }
+/* keep images natural under invert */
+html.a11y-invert img { filter: invert(100%) hue-rotate(180deg); }
+
+/* ניגודיות גבוהה (מונוכרום: שחור-צהוב) */
+html.a11y-contrast body,
+html.a11y-contrast .section-soft,
+html.a11y-contrast .stats,
+html.a11y-contrast .why,
+html.a11y-contrast .hero,
+html.a11y-contrast .lead-section,
+html.a11y-contrast .site-footer,
+html.a11y-contrast .lp-main,
+html.a11y-contrast .service-card,
+html.a11y-contrast .why-card,
+html.a11y-contrast .tst-card,
+html.a11y-contrast .process-step,
+html.a11y-contrast .faq-item,
+html.a11y-contrast .lead-form-card,
+html.a11y-contrast .hero-card,
+html.a11y-contrast .about-portrait {
+  background: #000 !important;
+  color: #fff !important;
+}
+html.a11y-contrast .hero::after,
+html.a11y-contrast .about-portrait::after,
+html.a11y-contrast .stat:not(:last-child)::after { display: none !important; }
+
+html.a11y-contrast h1, html.a11y-contrast h2, html.a11y-contrast h3, html.a11y-contrast h4,
+html.a11y-contrast p, html.a11y-contrast span, html.a11y-contrast li, html.a11y-contrast label,
+html.a11y-contrast .section-sub, html.a11y-contrast .hero-lead, html.a11y-contrast strong,
+html.a11y-contrast .stat .label, html.a11y-contrast .brand-name {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  background: transparent !important;
+}
+html.a11y-contrast .eyebrow, html.a11y-contrast .accent,
+html.a11y-contrast .stat .num, html.a11y-contrast .hero-trust .ht b,
+html.a11y-contrast .section-title { color: #ffea00 !important; -webkit-text-fill-color: #ffea00 !important; }
+
+html.a11y-contrast a { color: #ffea00 !important; }
+html.a11y-contrast .btn-gold,
+html.a11y-contrast .a11y-btn[aria-pressed="true"] { background: #ffea00 !important; color: #000 !important; }
+html.a11y-contrast .btn-navy, html.a11y-contrast .btn-ghost { background: #000 !important; color: #ffea00 !important; border-color: #ffea00 !important; }
+html.a11y-contrast .service-card, html.a11y-contrast .why-card, html.a11y-contrast .tst-card,
+html.a11y-contrast .process-step, html.a11y-contrast .faq-item, html.a11y-contrast .lead-form-card,
+html.a11y-contrast .hero-card { border: 2px solid #ffea00 !important; }
+html.a11y-contrast input, html.a11y-contrast select, html.a11y-contrast textarea {
+  background: #000 !important; color: #fff !important; border: 2px solid #ffea00 !important;
+}
+/* keep the a11y panel readable in high-contrast */
+html.a11y-contrast .a11y-panel { background: #000 !important; }
+html.a11y-contrast .a11y-btn { background: #000 !important; color: #fff !important; border-color: #ffea00 !important; }
+
+/* respect OS reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+
+/* keep a11y controls above WhatsApp button & mobile CTA */
+@media (max-width: 760px) {
+  .a11y-fab { inset-block-end: 86px; }
+  .float-wa { inset-block-end: 86px; }
+}
